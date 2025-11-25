@@ -1,0 +1,47 @@
+name: PromptManager
+options:
+  minimumXcodeGenVersion: 2.30.0
+packages: {}
+targets:
+  PromptManager:
+    type: application
+    platform: macOS
+    deploymentTarget: "12.0"
+    sources:
+      - path: PromptManager
+    info:
+      path: PromptManager/Info.plist
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.example.PromptManager
+      SWIFT_VERSION: 5.0
+      ENABLE_HARDENED_RUNTIME: YES
+      SUPPORTS_MACCATALYST: NO
+  PromptManagerTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "12.0"
+    sources:
+      - path: PromptManagerTests
+    dependencies:
+      - target: PromptManager
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+  PromptManagerUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    deploymentTarget: "12.0"
+    sources:
+      - path: PromptManagerUITests
+    dependencies:
+      - target: PromptManager
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+schemes:
+  PromptManager:
+    build:
+      targets:
+        PromptManager: all
+    test:
+      targets:
+        - name: PromptManagerTests
+        - name: PromptManagerUITests
