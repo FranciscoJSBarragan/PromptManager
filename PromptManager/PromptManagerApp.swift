@@ -6,10 +6,10 @@ struct PromptManagerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {
-        WindowGroup("Gestor de Prompts") {
-            PromptManagerView()
-                .environment(\.managedObjectContext, PersistenceController.shared.viewContext)
-                .environmentObject(PromptStore.shared)
+        // Usamos Settings como scene mínima ya que la app es una menu bar app
+        // La ventana principal se abre manualmente desde WindowHelper
+        Settings {
+            EmptyView()
         }
     }
 }
