@@ -6,8 +6,9 @@
         <attribute name="content" optional="NO" attributeType="String"/>
         <attribute name="createdAt" optional="NO" attributeType="Date"/>
         <attribute name="updatedAt" optional="NO" attributeType="Date"/>
+        <attribute name="sortOrder" optional="NO" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
     </entity>
     <elements>
-        <element name="Prompt" positionX="160" positionY="160" width="128" height="100"/>
+        <element name="Prompt" positionX="160" positionY="160" width="128" height="120"/>
     </elements>
 </model>

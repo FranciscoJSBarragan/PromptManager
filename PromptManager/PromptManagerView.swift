@@ -5,20 +5,27 @@ struct PromptManagerView: View {
     @EnvironmentObject var store: PromptStore
     @Environment(\.managedObjectContext) private var context
 
-    @State private var selection: Prompt?
-    @State private var newName: String = ""
-    @State private var newContent: String = ""
+    @State private var selectedID: UUID?
+    @State private var formResetKey: UUID = UUID()
+    
+    private var selection: Prompt? {
+        guard let id = selectedID else { return nil }
+        return store.prompts.first { $0.id == id }
+    }
     @State private var showDeleteConfirm: Bool = false
 
     var body: some View {
         NavigationView {
-            List(selection: $selection) {
-                ForEach(store.prompts, id: \.objectID) { prompt in
+            List(selection: $selectedID) {
+                ForEach(store.prompts, id: \.id) { prompt in
                     VStack(alignment: .leading) {
                         Text(prompt.name).font(.headline)
                         Text(prompt.content).font(.caption).foregroundColor(.secondary).lineLimit(2)
                     }
-                    .tag(prompt)
+                    .tag(prompt.id)
+                }
+                .onMove { source, destination in
+                    store.move(from: source, to: destination)
                 }
             }
             .accessibilityIdentifier("promptList")
@@ -31,7 +38,7 @@ struct PromptManagerView: View {
                         .accessibilityIdentifier("searchField")
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button(action: { selection = nil; newName = ""; newContent = "" }) { Label("Nuevo", systemImage: "plus") }
+                    Button(action: { selectedID = nil }) { Label("Nuevo", systemImage: "plus") }
                         .accessibilityIdentifier("newButton")
                 }
             }
@@ -40,18 +47,24 @@ struct PromptManagerView: View {
                 if let prompt = selection {
                     PromptFormView(title: "Editar Prompt", name: prompt.name, content: prompt.content, onConfirm: { name, content in
                         store.update(prompt, name: name, content: content)
+                        selectedID = nil
                     }, onDelete: {
                         showDeleteConfirm = true
                     })
+                    .id(prompt.id)
                     .alert(isPresented: $showDeleteConfirm) {
-                        Alert(title: Text("Eliminar"), message: Text("¿Eliminar este prompt?"), primaryButton: .destructive(Text("Eliminar")) { store.delete(prompt) }, secondaryButton: .cancel())
+                        Alert(title: Text("Eliminar"), message: Text("¿Eliminar este prompt?"), primaryButton: .destructive(Text("Eliminar")) {
+                            store.delete(prompt)
+                            selectedID = nil
+                        }, secondaryButton: .cancel())
                     }
                 } else {
-                    PromptFormView(title: "Nuevo Prompt", name: newName, content: newContent, onConfirm: { name, content in
+                    PromptFormView(title: "Nuevo Prompt", name: "", content: "", onConfirm: { name, content in
                         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, !content.isEmpty else { return }
                         store.create(name: name, content: content)
-                        newName = ""; newContent = ""
+                        formResetKey = UUID()
                     })
+                    .id(formResetKey)
                 }
             }
             .frame(minWidth: 520)
