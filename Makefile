@@ -14,7 +14,7 @@ YELLOW = \033[0;33m
 RED = \033[0;31m
 NC = \033[0m # No Color
 
-.PHONY: all build run test test-unit test-ui clean help open generate
+.PHONY: all build run test test-unit test-ui clean help open generate app
 
 # Comando por defecto
 all: help
@@ -33,7 +33,7 @@ help:
 	@echo "  $(YELLOW)make clean$(NC)      - Limpia archivos de compilación"
 	@echo "  $(YELLOW)make open$(NC)       - Abre el proyecto en Xcode"
 	@echo "  $(YELLOW)make generate$(NC)   - Regenera el proyecto con XcodeGen"
-	@echo "  $(YELLOW)make install$(NC)    - Instala la app en /Applications"
+	@echo "  $(YELLOW)make app$(NC)        - Crea e instala la app en /Applications"
 	@echo "  $(YELLOW)make release$(NC)    - Compila versión de release"
 	@echo ""
 
@@ -126,11 +126,15 @@ release:
 		build
 	@echo "$(GREEN)✅ Release compilado en $(DERIVED_DATA)/Build/Products/Release/$(NC)"
 
-# Instala la aplicación en /Applications (requiere permisos)
-install: release
-	@echo "$(GREEN)📥 Instalando PromptManager...$(NC)"
+# Crea e instala la aplicación en /Applications
+app: release
+	@echo "$(GREEN)📥 Instalando PromptManager en /Applications...$(NC)"
 	@cp -R "$(DERIVED_DATA)/Build/Products/Release/PromptManager.app" /Applications/
 	@echo "$(GREEN)✅ PromptManager instalado en /Applications$(NC)"
+	@echo "$(GREEN)💡 Puedes abrirlo desde Spotlight (Cmd+Space) o Finder$(NC)"
+
+# Alias de app
+install: app
 
 # Muestra información del proyecto
 info:
